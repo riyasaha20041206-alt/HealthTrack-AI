@@ -365,16 +365,23 @@ if (saveBtn) {
         // Send to Render backend after 7 days
         if (weeklyData.length === 7) {
 
-            await sendDataToBackend();
+    const analysisSaved = await sendDataToBackend();
 
-        }
+    if (analysisSaved) {
 
+        window.location.href = "report.html";
 
-        alert("Data Saved Successfully!");
+        return;
+    }
 
-    });
+    alert(
+        "Data saved, but AI report could not be generated. Please try again."
+    );
 
+    return;
 }
+
+alert("Data Saved Successfully!");
 
 
 // ---------------- SEND DATA TO BACKEND ----------------
@@ -398,27 +405,30 @@ async function sendDataToBackend() {
             }
         );
 
+        if (!response.ok) {
+            throw new Error(
+                "Backend request failed: " + response.status
+            );
+        }
 
         const result = await response.json();
-
 
         console.log(
             "Backend Response:",
             result
         );
 
-
         localStorage.setItem(
             "healthAnalysis",
             JSON.stringify(result)
         );
-
 
         console.log(
             "AI RESULT SAVED:",
             result
         );
 
+        return true;
 
     } catch (error) {
 
@@ -427,5 +437,6 @@ async function sendDataToBackend() {
             error
         );
 
+        return false;
     }
 }
