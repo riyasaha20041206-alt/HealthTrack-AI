@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthTrack AI - Dashboard</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: url("stethoscope-on-white-background-photo.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.15);
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            min-height: calc(100vh - 60px);
+            padding-left: 60px;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 670px;
+            background: rgba(13, 110, 253, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 35px;
+            padding: 28px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .dashboard h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: white;
+            margin-bottom: 28px;
+        }
+
+        .day-indicator {
+            color: white;
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .input-group input {
+            height: 50px;
+            width: 100%;
+            border: none;
+            outline: none;
+            border-radius: 15px;
+            padding: 0 15px;
+            background: rgba(255, 255, 255, 0.30);
+            color: #172033;
+            font-size: 16px;
+        }
+
+        .input-group input::placeholder {
+            color: #f5f5f5;
+        }
+
+        .input-group input:focus {
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .fa-weight-scale { color: #8b5cf6; }
+        .fa-stethoscope { color: #14b8a6; }
+        .fa-droplet { color: #ef4444; }
+        .fa-heart-pulse { color: #ec4899; }
+        .fa-bed { color: #4f46e5; }
+        .fa-glass-water { color: #0ea5e9; }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            margin-top: 20px;
+            border-radius: 16px;
+            background: linear-gradient(to right, #2563eb, #14b8a6);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s;
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #postSaveOptions {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        #savedMessage {
+            color: white;
+            text-align: center;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .option-description {
+            color: white;
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        #viewReportsBtn {
+            background: linear-gradient(to right, #7c3aed, #a855f7);
+        }
+
+        #nextDayInputBtn {
+            background: linear-gradient(to right, #0f766e, #14b8a6);
+        }
+
+        #statusMessage {
+            color: white;
+            text-align: center;
+            margin-top: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                justify-content: center;
+                padding-left: 0;
+            }
+
+            .dashboard {
+                padding: 22px 18px;
+                border-radius: 25px;
+            }
+
+            .dashboard h1 {
+                font-size: 25px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .input-group label {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <main class="dashboard">
+
+        <h1>Today's Health Report</h1>
+        <p class="subtitle">Track your daily health information</p>
+
+        <p class="day-indicator" id="dayIndicator">Entering Day 1</p>
+
+        <form id="healthForm">
+            <div class="form-grid">
+
+                <div class="input-group">
+                    <label for="weight">
+                        <i class="fa-solid fa-weight-scale"></i>
+                        Weight (kg)
+                    </label>
+                    <input type="number" id="weight"
+                           placeholder="Enter Weight"
+                           min="1" step="any" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="bloodPressure">
+                        <i class="fa-solid fa-stethoscope"></i>
+                        Blood Pressure
+                    </label>
+                    <input type="text" id="bloodPressure"
+                           placeholder="120/80"
+                           pattern="[0-9]{2,3}\s*/\s*[0-9]{2,3}"
+                           title="Enter blood pressure like 120/80"
+                           required>
+                </div>
+
+                <div class="input-group">
+                    <label for="bloodSugar">
+                        <i class="fa-solid fa-droplet"></i>
+                        Blood Sugar
+                    </label>
+                    <input type="number" id="bloodSugar"
+                           placeholder="Enter Blood Sugar"
+                           min="1" step="any" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="heartRate">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                        Heart Rate (bpm)
+                    </label>
+                    <input type="number" id="heartRate"
+                           placeholder="Enter Heart Rate"
+                           min="1" step="any" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="waterIntake">
+                        <i class="fa-solid fa-glass-water"></i>
+                        Water Intake (litres)
+                    </label>
+                    <input type="number" id="waterIntake"
+                           placeholder="e.g. 2"
+                           min="0" step="any" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="sleepHours">
+                        <i class="fa-solid fa-bed"></i>
+                        Sleep Hours
+                    </label>
+                    <input type="number" id="sleepHours"
+                           placeholder="e.g. 7"
+                           min="0" max="24" step="any" required>
+                </div>
+
+            </div>
+
+            <button type="submit" id="saveBtn">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Save Today's Report
+            </button>
+        </form>
+
+        <section id="postSaveOptions" hidden>
+            <h2 id="savedMessage">Day 1 saved successfully!</h2>
+            <p class="option-description">
+                What would you like to do next?
+            </p>
+
+            <button type="button" id="viewReportsBtn">
+                <i class="fa-solid fa-chart-line"></i>
+                View Saved Reports
+            </button>
+
+            <button type="button" id="nextDayInputBtn">
+                <i class="fa-solid fa-calendar-plus"></i>
+                Enter Next Day's Data
+            </button>
+        </section>
+
+        <p id="statusMessage" role="status"></p>
+
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="script.js"></script>
+
+
+</body>
+</html>

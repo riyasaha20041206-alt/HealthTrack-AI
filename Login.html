@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthTrack AI Login</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                linear-gradient(rgba(20, 65, 120, 0.45),
+                                rgba(20, 65, 120, 0.45)),
+                url("stethoscope-on-white-background-photo.jpg")
+                center / cover fixed;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 30px;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 380px;
+            padding: 30px;
+            border-radius: 24px;
+            background: rgba(13, 110, 253, 0.28);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,0.4);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+            color: white;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0 7px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255,255,255,0.6);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 16px;
+        }
+
+        input::placeholder {
+            color: #f0f0f0;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(to right, #2563eb, #14b8a6);
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        p {
+            text-align: center;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        a {
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .right-content {
+            max-width: 480px;
+            color: white;
+        }
+
+        .right-content h2 {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .right-content p {
+            text-align: left;
+            font-size: 18px;
+        }
+
+        #message {
+            overflow-wrap: anywhere;
+            font-size: 14px;
+        }
+
+        @media (max-width: 850px) {
+            .right-content {
+                display: none;
+            }
+
+            body {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-box">
+        <h1 id="formTitle">Login</h1>
+
+        <form id="authForm">
+            <label for="username">Username</label>
+            <input
+                type="text"
+                id="username"
+                placeholder="Enter Username"
+                autocomplete="username"
+                required
+            >
+
+            <label for="email">Email</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter Email"
+                autocomplete="email"
+                required
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter Password"
+                autocomplete="current-password"
+                minlength="6"
+                required
+            >
+            <p style="text-align:right; margin:8px 0;">
+    <a href="ForgotPassword.html">Forgot Password?</a>
+</p>
+
+            <button type="submit" id="loginButton">Login</button>
+        </form>
+
+        <p id="registerText">
+            Don't have an account?
+            <a href="#" id="registerLink">Register</a>
+        </p>
+
+        <p id="message" role="status"></p>
+    </div>
+
+    <div class="right-content">
+        <h2>Your Health,<br>Our Priority</h2>
+        <p>
+            Track your daily health, analyze your weekly progress,
+            and receive AI-powered health insights.
+        </p>
+    </div>
+
+    <script src="supabase-config.js"></script>
+    <script>
+      (() => {
+        const client = window.supabase.createClient(
+          window.HEALTHTRACK_SUPABASE_URL,
+          window.HEALTHTRACK_SUPABASE_KEY
+        );
+        const form = document.getElementById('authForm');
+        const username = document.getElementById('username');
+        const email = document.getElementById('email');
+        const password = document.getElementById('password');
+        const button = document.getElementById('loginButton');
+        const linkText = document.getElementById('registerText');
+        const title = document.getElementById('formTitle');
+        const message = document.getElementById('message');
+        let registerMode = false;
+        function renderMode() {
+          title.textContent = registerMode ? 'Create Account' : 'Login';
+          button.textContent = registerMode ? 'Register' : 'Login';
+          const usernameLabel = document.querySelector('label[for="username"]');
+          if (usernameLabel) usernameLabel.style.display = registerMode ? '' : 'none';
+          username.style.display = registerMode ? '' : 'none';
+          username.required = registerMode;
+          
+          linkText.innerHTML = registerMode
+            ? 'Already have an account? <a href="#" id="registerLink">Login</a>'
+            : "Don't have an account? <a href='#' id='registerLink'>Register</a>";
+          message.textContent = '';
+        }
+        linkText.addEventListener('click', event => {
+          if (event.target.id === 'registerLink') {
+            event.preventDefault(); registerMode = !registerMode; renderMode();
+          }
+        });
+        renderMode();
+        form.addEventListener('submit', async event => {
+          event.preventDefault();
+          const mail = email.value.trim();
+          const pass = password.value;
+          const userName = username.value.trim();
+          if (!mail || !pass || (registerMode && !userName)) {
+            message.textContent = 'Please fill in all required fields.'; return;
+          }
+          if (pass.length < 6) { message.textContent = 'Password must be at least 6 characters.'; return; }
+          button.disabled = true; message.textContent = 'Please wait...';
+          try {
+            if (registerMode) {
+              const { data, error } = await client.auth.signUp({
+                email: mail, password: pass,
+                options: { data: { username: userName }, emailRedirectTo: `${window.location.origin}/Login.html` }
+              });
+              if (error) throw error;
+              if (data.session) {
+                localStorage.setItem('healthTrackUsername', userName);
+                window.location.href = 'Dashboard.html'; return;
+              }
+              message.textContent = 'Account created. Please confirm your email, then log in.';
+            } else {
+              const { data, error } = await client.auth.signInWithPassword({ email: mail, password: pass });
+              if (error) throw error;
+              localStorage.setItem('healthTrackUsername', data.user.user_metadata?.username || mail);
+              localStorage.setItem('healthTrackEmail', mail);
+              window.location.href = 'Dashboard.html'; return;
+            }
+          } catch (error) { message.textContent = error.message || 'Authentication failed.'; }
+          finally { button.disabled = false; }
+        });
+      })();
+    </script>
+
+</body>
+</html>
